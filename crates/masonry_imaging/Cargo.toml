@@ -1,0 +1,24 @@
+[package]
+name = "masonry_imaging"
+# The patch must satisfy masonry_winit's ^0.4.0 without replacing our exact upstream dependency.
+version = "0.4.1"
+edition = "2024"
+rust-version = "1.100.1"
+license = "Apache-2.0 OR MIT"
+description = "Runebender's Windows software rendering adapter for Masonry"
+repository = "https://github.com/fontgarden/runebender"
+publish = false
+
+[features]
+default = ["imaging_vello"]
+imaging_vello = ["upstream/imaging_vello"]
+
+[dependencies]
+upstream = { package = "masonry_imaging", version = "=0.4.0", git = "https://github.com/eliheuer/xilem", rev = "0b0b5e754ed7e024b92e246bc65d4ad8accbf0bf", default-features = false }
+imaging = "0.0.1"
+imaging_vello_cpu = "0.0.1"
+tracing = { version = "=0.1.44", default-features = false, features = ["std"] }
+wgpu = "28"
+
+[lints]
+workspace = true
