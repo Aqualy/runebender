@@ -1,0 +1,61 @@
+name: Windows native startup
+
+on:
+  push:
+    branches: [diagnostics/windows-native]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BUILD_JOBS: 4
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_DEV_INCREMENTAL: false
+  CARGO_TERM_COLOR: never
+
+jobs:
+  startup:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: eliheuer/virtua-grotesk
+          ref: 018488ed9499b7f2c18a249f5406797fc6a20e1d
+          path: test-fonts
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc
+        with:
+          toolchain: "1.100.1"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          cache-on-failure: true
+      - run: cargo build --locked --bin runebender
+      - name: Launch on the default Windows adapter
+        shell: pwsh
+        env:
+          RUST_LOG: warn,wgpu_core::instance=info,masonry_winit=debug
+          RUNEBENDER_FRAME_TIMES: 1
+        run: |
+          (Get-Item "$env:WINDIR/System32/d3d10warp.dll").VersionInfo.FileVersion
+          try { ./.github/scripts/windows-smoke.ps1 -NativeObservationSeconds 15 }
+          finally {
+            Get-Content windows-smoke/diagnostic-status.json
+            Get-Content windows-smoke/window.stderr.txt -Tail 30 -ErrorAction SilentlyContinue
+          }
+      - name: Compare WARP without shader debug information
+        shell: pwsh
+        if: failure() && hashFiles('windows-smoke/diagnostic-status.json') != ''
+        env:
+          WGPU_DEBUG: 0
+          RUST_LOG: warn,wgpu_core::instance=info,masonry_winit=debug
+          RUNEBENDER_FRAME_TIMES: 1
+        run: |
+          try { ./.github/scripts/windows-smoke.ps1 -NativeObservationSeconds 15 }
+          finally {
+            Get-Content windows-smoke/diagnostic-status.json
+            Get-Content windows-smoke/window.stderr.txt -Tail 30 -ErrorAction SilentlyContinue
+          }
