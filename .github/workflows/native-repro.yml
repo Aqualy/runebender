@@ -11,6 +11,8 @@ env:
   CARGO_BUILD_JOBS: 4
   CARGO_PROFILE_DEV_DEBUG: 0
   CARGO_PROFILE_DEV_INCREMENTAL: false
+  CARGO_PROFILE_RELEASE_LTO: "off"
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
   CARGO_TERM_COLOR: never
 
 jobs:
@@ -33,7 +35,12 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
         with:
           cache-on-failure: true
-      - run: cargo build --locked --bin runebender
+      - run: cargo build --release --locked --bin runebender
+      - name: Put the optimized executable in the smoke script's expected location
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force target/debug
+          Copy-Item target/release/runebender.exe target/debug/runebender.exe
       - name: Launch on the default Windows adapter
         shell: pwsh
         env:
