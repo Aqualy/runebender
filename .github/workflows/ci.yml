@@ -5,7 +5,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, diagnostics/windows-native]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -134,7 +134,6 @@ jobs:
         run: cargo --config 'profile.test.package."*".opt-level=0' test --locked -p runebender_core --lib --no-default-features
 
   build:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
     name: minimum Rust / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     env:
@@ -280,7 +279,6 @@ jobs:
           if-no-files-found: ignore
 
   stable:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
     name: current stable / Linux compatibility
     runs-on: ubuntu-latest
     env:
@@ -307,7 +305,6 @@ jobs:
         run: cargo +stable check --lib --no-default-features --locked
 
   browser:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
     name: browser editor
     runs-on: ubuntu-latest
     timeout-minutes: 75
