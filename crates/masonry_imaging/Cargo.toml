@@ -1,6 +1,6 @@
 [package]
 name = "masonry_imaging"
-# The patch must satisfy masonry_winit's ^0.4.0 without replacing our exact upstream dependency.
+# Resolve this patch ahead of the ^0.4.0 dependency in masonry_winit.
 version = "0.4.1"
 edition = "2024"
 rust-version = "1.100.1"
@@ -14,7 +14,9 @@ default = ["imaging_vello"]
 imaging_vello = ["upstream/imaging_vello"]
 
 [dependencies]
-upstream = { package = "masonry_imaging", version = "=0.4.0", git = "https://github.com/eliheuer/xilem", rev = "0b0b5e754ed7e024b92e246bc65d4ad8accbf0bf", default-features = false }
+# Cargo needs a distinct source revision for the crate wrapped by the patch.
+# This ancestor of 0b0b5e75 has the same masonry_imaging tree and workspace manifest.
+upstream = { package = "masonry_imaging", version = "=0.4.0", git = "https://github.com/eliheuer/xilem", rev = "271a27a6d4a930f7878d404f9014e3c50a3a9b88", default-features = false }
 imaging = "0.0.1"
 imaging_vello_cpu = "0.0.1"
 tracing = { version = "=0.1.44", default-features = false, features = ["std"] }
